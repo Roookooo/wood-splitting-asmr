@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-edition="asmr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <meta name="theme-color" content="#172119" />
+    <meta name="description" content="A quiet, tactile wood-splitting experience from ELEMPI Games." />
+    <title>Wood Splitting ASMR · ELEMPI Games</title>
+    <link rel="icon" href="data:," />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./asmr.css" />
+  </head>
+  <body>
+    <main id="game">
+      <div class="shed"><div class="bay"></div></div>
+      <div class="glow"></div>
+      <canvas id="play" aria-label="Wood splitting scene"></canvas>
+      <canvas id="outside" width="600" height="288" aria-hidden="true"></canvas>
+      <img class="lamp" src="./lantern.png" alt="" />
+      <div id="asmr-discovery" role="status" aria-live="polite" hidden></div>
+      <button id="asmr-timber" type="button" aria-label="Open upgrades and wood species" title="Upgrades & Wood">
+        <span class="timber-icon" aria-hidden="true">🪵</span>
+        <strong id="asmr-timber-count">0</strong>
+      </button>
+      <div id="asmr-pile-badge" aria-label="Woodpile progress">
+        <span id="asmr-pile-text">Pile 0 · 0%</span>
+        <i id="asmr-pile-bar"></i>
+      </div>
+      <button id="asmr-quest" type="button" aria-label="Woodshed order">
+        <span id="asmr-quest-text">Stack 12 billets</span>
+        <em id="asmr-quest-meta">0/12 · +25 🪵</em>
+        <i id="asmr-quest-bar"></i>
+      </button>
+      <button id="stop" aria-label="Open settings" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <div id="asmr-slot-picker" role="menu" aria-label="Choose axe for slot" hidden></div>
+      <nav id="asmr-dock" aria-label="Axe hotkey bar"></nav>
+      <button id="asmr-ach-btn" type="button" aria-label="Achievements" title="Achievements">
+        <span aria-hidden="true">🏆</span>
+        <span id="asmr-ach-dot" hidden>0</span>
+      </button>
+      <div id="help" hidden></div>
+      <div id="wood-health" hidden><strong></strong><span></span><div class="wood-health-meter"></div></div>
+      <div id="damage-feedback" aria-hidden="true"></div>
+      <div id="rack-overlay" hidden>
+        <div id="notices"><span id="ground-full" hidden></span><span id="achievement-notice" hidden></span><span id="rack-full" hidden></span></div>
+        <div id="stack-capacity"><span>0 / 50</span><progress value="0" max="50"></progress></div>
+        <span id="discovery"></span><div id="found"></div>
+      </div>
+      <div id="material-found" aria-live="polite"></div>
+      <button id="store" hidden></button>
+      <button id="transfer" hidden></button>
+      <button id="empty-logs" hidden></button>
+      <section id="storage" hidden>
+        <button id="prev"></button><button id="next"></button><button id="back"></button>
+        <button id="go-to-merchant"></button><button id="cabinet"></button>
+        <div id="storage-tip"></div><div id="browse"><div id="which"></div><div id="count"></div></div>
+      </section>
+
+      <dialog id="settings" aria-labelledby="settings-title">
+        <header class="menu-heading">
+          <small>ELEMPI GAMES</small>
+          <h1 id="settings-title">Wood Splitting ASMR</h1>
+          <p>A quiet place to split wood at your own pace.</p>
+        </header>
+        <section class="menu-section">
+          <h2>Woodshed</h2>
+          <label>Wood species<select id="asmr-species"></select></label>
+          <label>Weather<select id="weather">
+            <option value="auto">Automatic</option><option value="clear">Clear sunshine</option><option value="cloud">Cloudy skies</option><option value="rain">Gentle rain</option><option value="storm">Heavy rain</option><option value="fog">Forest fog</option><option value="snow">Gentle snowfall</option>
+          </select></label>
+          <label>Time of day<select id="clock">
+            <option value="auto">Automatic</option><option value="dawn">Dawn</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option>
+          </select></label>
+          <label>Firewood handling<select id="stacking-mode"><option value="manual">Manual stacking</option><option value="automatic">Automatic collection</option></select></label>
+          <button id="asmr-tuck" type="button" class="secondary-action" hidden>Tidy woodpile</button>
+          <button id="asmr-replay-intro" type="button" class="secondary-action">Replay Dev Axe intro</button>
+        </section>
+        <section class="menu-section">
+          <h2>Sound &amp; touch</h2>
+          <label class="range-row">Master volume <input id="volume-master" type="range" min="0" max="100" value="100" /></label>
+          <label class="range-row">Woodwork sounds <input id="volume-woodwork" type="range" min="0" max="100" value="100" /></label>
+          <label class="range-row">Forest ambience <input id="volume-ambience" type="range" min="0" max="100" value="72" /></label>
+          <label class="check-row">Sound enabled <input id="audio" type="checkbox" checked /></label>
+          <label class="check-row">Haptic feedback <input id="vibrate" type="checkbox" checked /></label>
+        </section>
+        <section class="menu-section">
+          <h2>Cosmetics</h2>
+          <label>Chopping block<select id="cosmetic-block"></select></label>
+          <label>Axe<select id="cosmetic-axe"></select></label>
+          <label>Quick-bar slot 1<select id="hotbar-slot-0"></select></label>
+          <label>Quick-bar slot 2<select id="hotbar-slot-1"></select></label>
+          <label>Quick-bar slot 3<select id="hotbar-slot-2"></select></label>
+          <label>Woodshed<select id="cosmetic-shed"></select></label>
+          <label>Lantern<select id="cosmetic-lantern"></select></label>
+          <p class="quiet-note">Hold any button on the bottom bar to swap its axe.</p>
+        </section>
+        <section class="menu-section">
+          <h2>Lifetime statistics</h2>
+          <dl id="asmr-statistics"></dl>
+          <button id="asmr-reset-progress" type="button" class="secondary-action danger-action">Reset progress</button>
+        </section>
+        <section class="menu-section tip-section">
+          <h2>Support the woodshed ☕</h2>
+          <p class="quiet-note">100% free &amp; zero ads. If the chopping brings you calm, you can leave a small tip via PayPal.</p>
+          <div id="asmr-tip-jar" class="tip-jar-grid">
+            <a class="tip-btn" data-tip="2EUR" target="_blank" rel="noopener noreferrer">☕ €2</a>
+            <a class="tip-btn" data-tip="5EUR" target="_blank" rel="noopener noreferrer">🪵 €5</a>
+            <a class="tip-btn" data-tip="10EUR" target="_blank" rel="noopener noreferrer">🪓 €10</a>
+            <a class="tip-btn" data-tip="" target="_blank" rel="noopener noreferrer">Custom</a>
+          </div>
+        </section>
+        <details class="menu-section dev-section">
+          <summary>Developer</summary>
+          <div class="dev-actions">
+            <button id="asmr-dev-skip-intro" type="button" class="secondary-action">Skip intro</button>
+            <button id="asmr-dev-unlock-all" type="button" class="secondary-action">Unlock all (Axes, Blocks &amp; 100k 🪵)</button>
+            <button id="asmr-dev-max-mastery" type="button" class="secondary-action">Max mastery (Lv 20)</button>
+          </div>
+        </details>
+        <label class="check-row hide-row">Show HP &amp; Damage <input id="asmr-show-hud" type="checkbox" /></label>
+        <label class="check-row">Hide the interface during play <input id="hide-interface" type="checkbox" /></label>
+        <button id="resume" class="primary">Return to the woodshed</button>
+        <p class="gesture-note">When the interface is hidden, press H or tap with two fingers to show it.</p>
+        <p id="asmr-build-version" class="gesture-note">v0.54 (asmr-feel · fe44ba8)</p>
+      </dialog>
+
+      <dialog id="asmr-upgrades" aria-labelledby="upgrades-title">
+        <header class="menu-heading">
+          <small>WOODSHED MASTERY</small>
+          <h1 id="upgrades-title">Woodshed</h1>
+          <p class="timber-wallet">🪵 <strong id="upgrades-timber-total">0</strong> timber ready</p>
+        </header>
+        <div id="asmr-upgrade-tabs" class="upgrade-tabs" role="tablist">
+          <button type="button" role="tab" data-tab="upgrades" aria-selected="true" class="active">Upgrades</button>
+          <button type="button" role="tab" data-tab="axes" aria-selected="false">Axes</button>
+          <button type="button" role="tab" data-tab="blocks" aria-selected="false">Blocks</button>
+          <button type="button" role="tab" data-tab="stats" aria-selected="false">Stats</button>
+        </div>
+        <div class="tab-panel" data-panel="upgrades">
+          <section class="menu-section">
+            <h2>Wood species</h2>
+            <div id="asmr-wood-grid" class="wood-grid"></div>
+          </section>
+          <section class="menu-section">
+            <h2>Mastery upgrades</h2>
+            <div id="asmr-upgrade-list" class="upgrade-list"></div>
+          </section>
+        </div>
+        <div class="tab-panel" data-panel="axes" hidden>
+          <section class="menu-section">
+            <h2>Axes</h2>
+            <div id="asmr-axe-shop" class="axe-shop"></div>
+          </section>
+        </div>
+        <div class="tab-panel" data-panel="blocks" hidden>
+          <section class="menu-section">
+            <div class="section-row"><h2>Chopping blocks</h2><span id="asmr-block-bonus" class="bonus-pill">+0% 🪵</span></div>
+            <p class="quiet-note">Unlocked by total billets stacked. Each block adds +5% Timber permanently.</p>
+            <div id="asmr-block-shop" class="axe-shop"></div>
+          </section>
+        </div>
+        <div class="tab-panel" data-panel="stats" hidden>
+          <section class="menu-section">
+            <h2>Current build</h2>
+            <dl id="asmr-build-stats" class="stats-dl"></dl>
+          </section>
+          <section class="menu-section">
+            <h2>Lifetime totals</h2>
+            <dl id="asmr-lifetime-stats" class="stats-dl"></dl>
+          </section>
+          <section class="menu-section">
+            <h2>Per-species log</h2>
+            <div id="asmr-species-stats" class="species-stats"></div>
+          </section>
+        </div>
+        <button id="close-upgrades" type="button" class="primary">Return to chopping</button>
+      </dialog>
+
+      <dialog id="asmr-achievements" aria-labelledby="ach-title">
+        <header class="menu-heading">
+          <small>WOODSHED MILESTONES</small>
+          <h1 id="ach-title">Achievements</h1>
+          <p class="timber-wallet">🏆 <strong id="ach-summary">0 / 70</strong> tiers claimed</p>
+        </header>
+        <section class="menu-section">
+          <div id="asmr-ach-list" class="upgrade-list"></div>
+        </section>
+        <button id="close-achievements" type="button" class="primary">Return to chopping</button>
+      </dialog>
+
+      <!-- Shared scene modules query these RPG-only controls; they remain inert and hidden in this edition. -->
+      <dialog id="confirm-transfer"><p id="rack-summary"></p><button id="cancel-rack"></button><button id="store-rack"></button></dialog>
+      <dialog id="book"></dialog>
+      <dialog id="save-error">Save interrupted. Close other game tabs and check browser storage.</dialog>
+      <input id="pure-asmr" type="checkbox" checked hidden />
+      <span id="gold" hidden>0</span><span id="exp" hidden></span><span id="oak" hidden>0</span><span id="inventory-count" hidden></span>
+      <button id="inventory-button" hidden></button><button id="wallet" hidden></button><button id="journal" hidden></button>
+    </main>
+    <script type="module" src="./game.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        const hadController = !!navigator.serviceWorker.controller;
+        let reloaded = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (hadController && !reloaded) {
+            reloaded = true;
+            location.reload();
+          }
+        });
+        addEventListener("load", () =>
+          navigator.serviceWorker.register("./service-worker.js").catch(() => {}),
+        );
+      }
+    </script>
+  </body>
+</html>
